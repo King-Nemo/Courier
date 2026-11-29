@@ -72,6 +72,17 @@ struct moveParams{
 };
 
 
+struct flipParams{
+    float deltaSpeed;
+    float startSpeedGain;
+    int dir;
+    float halfAng;
+    float targetAng;
+    float secondGain;
+    float offsetAng;
+    float MAXSPEED;
+};
+
 void initMotion(chassis* initC, std::vector<float> angV, std::vector<float> latV);
 
 void initMotion(chassis* intiC);
@@ -86,6 +97,8 @@ void toAng(float tarT, float exit, moveParams params = {});
 void turnToPoint(float sigX, float sigY, float exit, moveParams params = {});
 
 void toDist(float tarDist, int dir, float exit, moveParams params = {});
+
+void flipMovement(float deltaSpeed, float startSpeedGain, int dir, float halfAng = 90, float targetAng = 180, float secondGain = 10, float offsetAng = 0, float MAXSPEED);
 
 void arcToDist(float dist, float exit, float leftSpeed = 127, float rightSpeed = 127, moveParams params = {});
 

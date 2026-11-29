@@ -558,6 +558,75 @@ void toDist(float tarDist, int dir, float exit, moveParams params){
     motionChassis->rightMotors->spin(vex::forward, right_out, vex::percentUnits::pct);
 }
 
+void flipMovement(float deltaSpeed, float startSpeedGain, int dir, float halfAng, float targetAng, float secondGain, float offsetAng, float MAXSPEED){
+  angularPID.reset();
+  lateralPID.reset();
+  float err;
+  int settleCount = 0;
+  Brain.Timer.clear();
+
+  left_out = MAXSPEED * startSpeedGain;
+  right_out = MAXSPEED;
+
+  while (std::abs(constrainAngle(getAng()+offsetAng)) < halfAng){
+    left_out -= deltaSpeed;
+    //right_out -= K_g/2;
+    motionChassis->leftMotors->spin(vex::forward, left_out*sgn(dir), vex::percentUnits::pct);
+    motionChassis->rightMotors->spin(vex::forward, right_out*sgn(dir), vex::percentUnits::pct);
+    Brain.Screen.clearScreen();
+    Brain.Screen.setCursor(1, 1);
+    Brain.Screen.print("X: %f Y: %f Theta %f", getPos()[0], getPos()[1], getPos()[2]);
+    //  Brain.Screen.setCursor(2, 1);
+    //  Brain.Screen.print("Dist: %f Angle: %f", rawDist, angleError);
+    Brain.Screen.setCursor(3, 1);
+    Brain.Screen.print("L: %f R: %f", left_out, right_out);
+    wait(10, vex::msec);
+  }
+
+  // float secondAng = getAng();
+  // 
+  // while (std::abs(constrainAngle(getAng()-(90*sgn(dir)))) < 180-90){
+  //   //left_out += K_g/2;
+  //   if(right_out > MaxSecond){
+  //     right_out -= deltaSpeed;
+  //   }
+  //   motionChassis->leftMotors->spin(vex::forward, left_out*sgn(dir), vex::percentUnits::pct);
+  //   motionChassis->rightMotors->spin(vex::forward, right_out*sgn(dir), vex::percentUnits::pct);
+  //   wait(10, vex::msec);
+  // }
+
+  Brain.Timer.clear();
+    do{
+      float angled = constrainAngle(targetAng - (getAng()+offsetAng));
+      outA = angularPID.update(constrainAngle(angled));
+      left_out = -outA + secondGain;
+      right_out = outA + secondGain;
+      motionChassis->leftMotors->spin(vex::forward, left_out, vex::percentUnits::pct);
+      motionChassis->rightMotors->spin(vex::forward, right_out, vex::percentUnits::pct);
+
+      //pros::lcd::print(0, "err: %f", angled);
+
+      vex::wait(10, vex::msec);
+      err = angled;
+      if (std::abs(err) < 10) {
+            settleCount++;
+        } else {
+            settleCount = 0;
+        }
+
+        if (settleCount > 10) break;
+
+        //if(Brain.Timer.time(vex::msec) > params.timeout) break;
+    }while(true);
+    left_out = 0;
+    right_out = 0;
+    motionChassis->leftMotors->spin(vex::forward, left_out, vex::percentUnits::pct);
+    motionChassis->rightMotors->spin(vex::forward, right_out, vex::percentUnits::pct);
+    motionChassis->leftMotors->stop();
+    motionChassis->rightMotors->stop();
+
+}
+
 
 float pt_to_pt_distance (Point pt1,Point pt2){
     float distance = std::sqrt(std::pow((pt2.x - pt1.x), 2) + std::pow((pt2.y - pt1.y),2));

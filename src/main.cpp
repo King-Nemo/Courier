@@ -84,7 +84,12 @@ void usercontrol(void) {
   Brain.Screen.print("X: %f Y: %f Theta %f", getPos()[0], getPos()[1], getPos()[2]);
 
   //vex::wait(5000, vex::msec);
-  
+  // 0.4, 0.25, -1, 90.0, 180.0, 15, 0, 50
+  flipMovement(0.4, 0.25, -1, 90.0, 180.0, 15, 0, 50);
+
+
+  wait(2000, vex::msec);
+  flipMovement(0.4, 0.25, -1, 90.0, 180.0, 15, 180, 50);
   // toPoint(15, 15, 2);
   // wait(2000, vex::msec);
   // toDist(15, -1, 2);
@@ -93,7 +98,7 @@ void usercontrol(void) {
   // wait(200, vex::msec);
   //turnToPoint(0, 0, 5);
 
-  testAuton();
+  // testAuton();
 
   while (true) {
     Brain.Screen.clearScreen();
